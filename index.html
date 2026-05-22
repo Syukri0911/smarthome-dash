@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHome & Energy Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0B0F19;
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen overflow-hidden">
+
+    <!-- WRAPPER UTAMA: Menggunakan CSS Grid kokoh di Laptop (md) -->
+    <div class="h-screen w-screen overflow-hidden relative block md:grid md:grid-cols-[256px_1fr]">
+        
+        <!-- BACKDROP OVERLAY (Hanya aktif di HP saat sidebar terbuka) -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity duration-300"></div>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-[#111827]/95 border-r border-slate-800 p-6 flex flex-col justify-between z-50 transform -translate-x-full transition-transform duration-300 ease-in-out md:static md:translate-x-0 md:w-full md:bg-[#111827]/80 md:backdrop-blur-md">
+            <div>
+                <!-- Logo & Close Button -->
+                <div class="flex items-center justify-between mb-10 px-2">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30">
+                            <i class="fa-solid fa-house-laptop text-xl"></i>
+                        </div>
+                        <span class="font-bold text-lg tracking-wide text-white">Smart<span class="text-indigo-400">Core</span></span>
+                    </div>
+                    <!-- Tombol Close (Hanya Muncul di HP) -->
+                    <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white p-2 cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Menu Navigation -->
+                <nav class="space-y-2" id="sidebar-menu">
+                    <button onclick="switchPage('dashboard')" id="btn-dashboard" class="w-full flex items-center gap-3 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium transition-all duration-200 shadow-lg shadow-indigo-600/20 text-left cursor-pointer">
+                        <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                    </button>
+                    
+                    <button onclick="switchPage('energi')" id="btn-energi" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800/60 hover:text-indigo-400 rounded-xl font-medium transition-all duration-200 border border-transparent hover:border-slate-800 text-left cursor-pointer">
+                        <i class="fa-solid fa-bolt w-5"></i> Energi Listrik
+                    </button>
+                    
+                    <button onclick="switchPage('toren')" id="btn-toren" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800/60 hover:text-indigo-400 rounded-xl font-medium transition-all duration-200 border border-transparent hover:border-slate-800 text-left cursor-pointer">
+                        <i class="fa-solid fa-droplet w-5"></i> Air Toren
+                    </button>
+                    
+                    <button onclick="switchPage('pengaturan')" id="btn-pengaturan" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800/60 hover:text-indigo-400 rounded-xl font-medium transition-all duration-200 border border-transparent hover:border-slate-800 text-left cursor-pointer">
+                        <i class="fa-solid fa-gear w-5"></i> Pengaturan
+                    </button>
+                </nav>
+            </div>
+            
+            <!-- User Profile Button -->
+            <button onclick="switchPage('pengaturan'); if(window.innerWidth < 768) toggleSidebar();" class="w-full flex items-center gap-3 border-t border-slate-800 pt-4 px-2 group transition-all text-left cursor-pointer">
+                <div class="w-10 h-10 rounded-full bg-slate-800 group-hover:bg-indigo-600 flex items-center justify-center text-white font-bold transition-colors border border-slate-700">
+                    A
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-semibold text-white group-hover:text-indigo-400 transition-colors">Admin Profile</p>
+                    <p class="text-xs text-emerald-400"><i class="fa-solid fa-circle text-[7px] mr-1 animate-pulse"></i> Sistem Online</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:text-slate-300 transition-transform group-hover:translate-x-0.5"></i>
+            </button>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="h-full overflow-y-auto p-4 md:p-8 space-y-6">
+            
+            <!-- HEADER -->
+            <header class="flex justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- TOMBOL HAMBURGER (Hanya muncul di Layar HP < md) -->
+                    <button onclick="toggleSidebar()" class="md:hidden p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 hover:bg-slate-800 cursor-pointer transition">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    
+                    <div>
+                        <h1 id="page-title" class="text-xl md:text-3xl font-bold text-white tracking-tight">Dashboard Utama</h1>
+                        <p id="page-desc" class="text-xs md:text-sm text-slate-400 mt-0.5">Pantau dan kendalikan rumahmu secara real-time.</p>
+                    </div>
+                </div>
+                
+                <div class="text-right hidden sm:block">
+                    <p class="text-sm font-medium text-slate-300">Jumat, 22 Mei 2026</p>
+                    <p class="text-xs text-slate-500">Jakarta, Indonesia</p>
+                </div>
+            </header>
+
+            <!-- ================= Halaman 1: DASHBOARD ================= -->
+            <div id="page-dashboard" class="space-y-6">
+                <!-- GRID UTAMA (KWh & Toren) -->
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- KWH METER -->
+                    <div class="lg:col-span-2 bg-[#111827]/40 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-sm flex flex-col justify-between">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20">
+                                    <i class="fa-solid fa-bolt text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider">KWh Meter Utama</h3>
+                                    <p class="text-xl md:text-2xl font-bold text-white mt-0.5">342.8 <span class="text-sm font-normal text-slate-400">KWh Total</span></p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-full font-medium border border-amber-500/20">Normal</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 md:grid-cols-3 md:gap-4 border-t border-slate-800/60 pt-4 mt-2">
+                            <div class="bg-slate-900/40 p-2.5 md:p-3 rounded-xl border border-slate-800/40">
+                                <span class="text-[10px] md:text-xs text-slate-400 block mb-1">Tegangan</span>
+                                <span class="text-sm md:text-lg font-bold text-white">224.5 <span class="text-[10px] md:text-xs font-normal text-slate-400">V</span></span>
+                            </div>
+                            <div class="bg-slate-900/40 p-2.5 md:p-3 rounded-xl border border-slate-800/40">
+                                <span class="text-[10px] md:text-xs text-slate-400 block mb-1">Arus</span>
+                                <span class="text-sm md:text-lg font-bold text-white">4.8 <span class="text-[10px] md:text-xs font-normal text-slate-400">A</span></span>
+                            </div>
+                            <div class="bg-slate-900/40 p-2.5 md:p-3 rounded-xl border border-slate-800/40">
+                                <span class="text-[10px] md:text-xs text-slate-400 block mb-1">Daya Aktif</span>
+                                <span class="text-sm md:text-lg font-bold text-white">1,077 <span class="text-[10px] md:text-xs font-normal text-slate-400">W</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- TOREN -->
+                    <div class="bg-[#111827]/40 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-sm flex flex-col justify-between">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl border border-blue-500/20">
+                                    <i class="fa-solid fa-droplet text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider">Volume Air Toren</h3>
+                                    <p class="text-xl md:text-2xl font-bold text-white mt-0.5">78%</p>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-pump-soap text-slate-500 text-xl animate-pulse"></i>
+                        </div>
+                        <div class="space-y-2 mt-4">
+                            <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+                                <div class="bg-gradient-to-r from-blue-500 to-cyan-400 h-3 rounded-full" style="width: 78%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] md:text-xs text-slate-400 font-medium">
+                                <span>Kosong</span><span>~ 780 Liter</span><span>Penuh</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KONTROL PERANGKAT -->
+                <section class="space-y-4">
+                    <h3 class="text-base font-bold text-white">Kontrol Perangkat</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Lampu Kamar -->
+                        <div class="bg-[#111827]/40 border border-indigo-500/30 rounded-2xl p-4 md:p-5 backdrop-blur-sm flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30"><i class="fa-solid fa-lightbulb text-sm md:text-lg"></i></div>
+                                <button class="w-9 h-5 bg-indigo-500 rounded-full p-0.5 relative flex items-center justify-end cursor-pointer"><span class="w-4 h-4 bg-white rounded-full block"></span></button>
+                            </div>
+                            <div class="mt-4 md:mt-6"><h4 class="text-sm font-semibold text-white">Lampu Kamar</h4><span class="text-xs text-indigo-400 font-medium">Aktif • 15W</span></div>
+                        </div>
+                        <!-- Lampu Ruang Tamu -->
+                        <div class="bg-[#111827]/40 border border-slate-800/80 rounded-2xl p-4 md:p-5 backdrop-blur-sm flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center border border-slate-700/50"><i class="fa-solid fa-lightbulb text-sm md:text-lg"></i></div>
+                                <button class="w-9 h-5 bg-slate-800 rounded-full p-0.5 relative flex items-center justify-start cursor-pointer"><span class="w-4 h-4 bg-slate-500 rounded-full block"></span></button>
+                            </div>
+                            <div class="mt-4 md:mt-6"><h4 class="text-sm font-semibold text-white">Lampu Ruang Tamu</h4><span class="text-xs text-slate-500 font-medium">Mati</span></div>
+                        </div>
+                        <!-- Lampu Dapur -->
+                        <div class="bg-[#111827]/40 border border-indigo-500/30 rounded-2xl p-4 md:p-5 backdrop-blur-sm flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30"><i class="fa-solid fa-lightbulb text-sm md:text-lg"></i></div>
+                                <button class="w-9 h-5 bg-indigo-500 rounded-full p-0.5 relative flex items-center justify-end cursor-pointer"><span class="w-4 h-4 bg-white rounded-full block"></span></button>
+                            </div>
+                            <div class="mt-4 md:mt-6"><h4 class="text-sm font-semibold text-white">Lampu Dapur</h4><span class="text-xs text-indigo-400 font-medium">Aktif • 12W</span></div>
+                        </div>
+                        <!-- Kipas -->
+                        <div class="bg-[#111827]/40 border border-indigo-500/30 rounded-2xl p-4 md:p-5 backdrop-blur-sm flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30"><i class="fa-solid fa-fan text-sm md:text-lg animate-spin" style="animation-duration: 3s;"></i></div>
+                                <button class="w-9 h-5 bg-indigo-500 rounded-full p-0.5 relative flex items-center justify-end cursor-pointer"><span class="w-4 h-4 bg-white rounded-full block"></span></button>
+                            </div>
+                            <div class="mt-4 md:mt-6"><h4 class="text-sm font-semibold text-white">Kipas Angin</h4><span class="text-xs text-indigo-400 font-medium">Speed 2 • 45W</span></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================= Halaman 2: ENERGI LISTRIK ================= -->
+            <div id="page-energi" class="space-y-6 hidden">
+                <section class="bg-[#111827]/40 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Analisis Konsumsi Energi 30 Hari</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Grafik akumulasi pemakaian listrik harian (KWh).</p>
+                        </div>
+                        <select class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-300">
+                            <option>Mei 2026</option><option>April 2026</option>
+                        </select>
+                    </div>
+                    <!-- Chart -->
+                    <div class="h-48 flex items-end gap-1.5 md:gap-2 pt-4 px-2 border-b border-slate-800">
+                        <div class="flex-1 bg-slate-800 h-[45%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">8KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[50%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">9KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[75%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">14KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[60%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">11KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[40%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">7KWh</div></div>
+                        <div class="flex-1 bg-indigo-500 h-[85%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-indigo-600 text-[10px] px-1.5 py-0.5 rounded font-bold text-white">16.2KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[55%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">10KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[65%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">12KWh</div></div>
+                        <div class="flex-1 bg-slate-800 h-[90%] rounded-t-sm relative group cursor-pointer"><div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">18KWh</div></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-2">
+                        <span>Minggu 1</span><span>Minggu 2</span><span>Minggu 3</span><span>Minggu 4</span>
+                    </div>
+                </section>
+                
+                <!-- Parameter Listrik Detail -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-5 bg-slate-900/40 rounded-xl border border-slate-800"><p class="text-xs text-slate-400">Rata-rata Tegangan</p><p class="text-base md:text-xl font-bold mt-1 text-amber-400">221.8 V</p></div>
+                    <div class="p-5 bg-slate-900/40 rounded-xl border border-slate-800"><p class="text-xs text-slate-400">Puncak Arus</p><p class="text-base md:text-xl font-bold mt-1 text-indigo-400">6.2 A</p></div>
+                    <div class="p-5 bg-slate-900/40 rounded-xl border border-slate-800"><p class="text-xs text-slate-400">Estimasi Biaya Bulan Ini</p><p class="text-base md:text-xl font-bold mt-1 text-emerald-400">Rp 482.000</p></div>
+                </div>
+            </div>
+
+            <!-- ================= Halaman 3: AIR TOREN ================= -->
+            <div id="page-toren" class="space-y-6 hidden">
+                <section class="bg-[#111827]/40 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-sm max-w-xl">
+                    <h3 class="text-base font-bold text-white mb-4">Status Tangki & Pompa Air</h3>
+                    
+                    <div class="flex flex-col sm:flex-row items-center gap-8 p-6 bg-slate-900/60 rounded-xl border border-slate-800">
+                        <div class="w-24 h-32 border-2 border-slate-700 rounded-b-xl relative overflow-hidden bg-slate-950 flex items-end">
+                            <div class="w-full bg-gradient-to-t from-blue-600 to-cyan-500 transition-all" style="height: 78%"></div>
+                            <span class="absolute inset-0 flex items-center justify-center font-bold text-white text-lg z-10">78%</span>
+                        </div>
+                        <div class="space-y-3 w-full sm:w-auto">
+                            <div><p class="text-xs text-slate-400">Status Pengisian</p><p class="text-sm font-semibold text-emerald-400">Standby (Penuh Berhenti)</p></div>
+                            <div><p class="text-xs text-slate-400">Volume Saat Ini</p><p class="text-sm font-semibold text-white">780 Liter / 1000 Liter</p></div>
+                            <div><p class="text-xs text-slate-400">Terakhir Diisi</p><p class="text-sm font-semibold text-slate-300">Hari ini, 04:15 WIB</p></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================= Halaman 4: PENGATURAN ================= -->
+            <div id="page-pengaturan" class="space-y-6 hidden">
+                <section class="bg-[#111827]/40 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-sm max-w-2xl">
+                    <h3 class="text-base font-bold text-white mb-4">Pengaturan Sistem IoT</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 bg-slate-900/40 rounded-xl border border-slate-800/60">
+                            <div><p class="text-sm font-medium text-white">Mode Otomatis Pompa Air</p><p class="text-xs text-slate-400">Nyalakan pompa otomatis saat air di bawah 20%.</p></div>
+                            <button class="w-9 h-5 bg-indigo-500 rounded-full p-0.5 relative flex items-center justify-end cursor-pointer"><span class="w-4 h-4 bg-white rounded-full block"></span></button>
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-slate-900/40 rounded-xl border border-slate-800/60">
+                            <div><p class="text-sm font-medium text-white">Notifikasi Batas KWh</p><p class="text-xs text-slate-400">Beri peringatan jika daya melebihi 2200W.</p></div>
+                            <button class="w-9 h-5 bg-slate-800 rounded-full p-0.5 relative flex items-center justify-start cursor-pointer"><span class="w-4 h-4 bg-slate-500 rounded-full block"></span></button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- SCRIPT LOGIC JAVASCRIPT -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function switchPage(pageName) {
+            const pages = ['dashboard', 'energi', 'toren', 'pengaturan'];
+            
+            pages.forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-${p}`);
+                btn.className = "w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800/60 hover:text-indigo-400 rounded-xl font-medium transition-all duration-200 border border-transparent hover:border-slate-800 text-left cursor-pointer";
+            });
+
+            document.getElementById(`page-${pageName}`).classList.remove('hidden');
+
+            const activeBtn = document.getElementById(`btn-${pageName}`);
+            activeBtn.className = "w-full flex items-center gap-3 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium transition-all duration-200 shadow-lg shadow-indigo-600/20 text-left cursor-pointer";
+
+            const title = document.getElementById('page-title');
+            const desc = document.getElementById('page-desc');
+
+            if(pageName === 'dashboard') {
+                title.innerText = "Dashboard Utama";
+                desc.innerText = "Pantau dan kendalikan rumahmu secara real-time.";
+            } else if(pageName === 'energi') {
+                title.innerText = "Monitoring Energi";
+                desc.innerText = "Data penggunaan daya listrik dari KWh Meter.";
+            } else if(pageName === 'toren') {
+                title.innerText = "Kontrol Air Toren";
+                desc.innerText = "Pantau volume air dan manajemen penampungan.";
+            } else if(pageName === 'pengaturan') {
+                title.innerText = "Pengaturan Sistem";
+                desc.innerText = "Konfigurasi parameter hardware dan ambang batas IoT.";
+            }
+
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+    </script>
+</body>
+</html>
